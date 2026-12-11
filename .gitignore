@@ -1,0 +1,8 @@
+node_modules/
+.env*
+*.key
+*.pem
+*keypair*.json
+wallet.json
+id.json
+npm-debug.log*
