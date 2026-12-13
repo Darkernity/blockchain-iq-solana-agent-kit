@@ -4,13 +4,14 @@
   "private": true,
   "description": "Blockchain IQ market brief and spend-aware risk window for Solana Agent Kit.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.12.0" },
   "license": "MIT",
   "exports": "./src/index.js",
   "scripts": {
     "test": "node --test test/*.test.js",
     "demo": "node cli.js demo",
     "quote": "node cli.js quote",
+    "preflight": "node cli.js preflight",
     "brief": "node cli.js brief",
     "scan:secrets": "node scripts/scan-secrets.js"
   },
