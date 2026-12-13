@@ -64,3 +64,37 @@ test('old upstream data is already due on arrival, while missing or future sourc
     assert.equal(Date.parse(out.refresh.at), fetched + 3_600_000);
   }
 });
+
+test('review includes all opposing symbols and identifies gaps in either horizon', () => {
+  const row = example.data.coins[0];
+  const out = digest({ coins: [
+    { ...row, symbol: 'SOL', change24h: -3, change30d: 1 },
+    { ...row, symbol: 'XRP', change24h: null },
+    { ...row, symbol: 'ETH', change30d: null },
+    { ...row, symbol: 'BTC', change24h: 3, change30d: -1 },
+  ] });
+  assert.deepEqual(out.review, {
+    decision: 'review_opposing_trends', symbols: ['BTC', 'SOL'], missingComparisons: ['ETH', 'XRP'],
+  });
+});
+
+test('a missing comparison prevents an all-clear even when the observed move is zero', () => {
+  const row = { ...example.data.coins[0], change24h: 0 };
+  const coins = ['BTC', 'ETH', 'SOL', 'XRP'].map(symbol => ({ ...row, symbol }));
+  assert.deepEqual(digest({ coins }).review, { decision: 'no_opposing_trends', symbols: [], missingComparisons: [] });
+  coins[2].change30d = null;
+  assert.deepEqual(digest({ coins }).review, { decision: 'check_coverage', symbols: [], missingComparisons: ['SOL'] });
+  assert.equal(digest({ coins: [] }).review.decision, 'check_coverage');
+});
+
+test('at the event cutoff, retire the review list and retain its historical evidence', () => {
+  const events = [{ date: '2026-10-10', time: '03:30', title: 'Early release', importance: 3 }];
+  const at = Date.parse('2026-10-10T07:30:00Z');
+  const before = digest({ events }, snapshot, at - 1);
+  assert.deepEqual(before.review.symbols, ['BTC']);
+  const due = digest({ events }, snapshot, at);
+  assert.equal(due.refresh.reason, 'high_importance_event');
+  assert.equal(due.review.decision, 'snapshot_expired');
+  assert.deepEqual(due.review.symbols, []);
+  assert.deepEqual(due.divergences, before.divergences);
+});

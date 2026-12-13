@@ -251,7 +251,11 @@ test('cancellation while the signer is pending cannot submit its late result', a
 
 test('an expired quote stops a late mint read from ever reaching the buyer signer', async t => {
   const release = Promise.withResolvers();
-  mockRpc(t, async call => { if (call.method === 'getAccountInfo') await release.promise; });
+  const blockhash = Promise.withResolvers();
+  mockRpc(t, async call => {
+    if (call.method === 'getAccountInfo') await release.promise;
+    if (call.method === 'getLatestBlockhash') blockhash.resolve();
+  });
   const wire = sequence(challenge(onlyOffer({ maxTimeoutSeconds: 1 })));
   const sign = t.mock.fn();
   const client = createBriefClient({ ...wire, signer: stubSigner(sign) });
@@ -259,7 +263,8 @@ test('an expired quote stops a late mint read from ever reaching the buyer signe
   const timer = setTimeout(release.resolve, 1200);
   try {
     await assert.rejects(client.fetchBrief(), { code: 'PREPARATION' });
-    await release.promise;
+    // Keep the SDK's late blockhash read inside this mock and out of subsequent preflight checks.
+    await blockhash.promise;
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(sign.mock.callCount(), 0);
     assert.equal(wire.calls.length, 1);
