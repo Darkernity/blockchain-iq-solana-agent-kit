@@ -60,6 +60,20 @@ function topMovers(rows, field) {
     .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct) || byText(a.symbol, b.symbol)).slice(0, 2);
 }
 
+// Only publish a current review list. Historical divergences remain in the digest.
+function trendReview(bySymbol, divergences, expired) {
+  const missingComparisons = symbols.filter(symbol => {
+    const row = bySymbol.get(symbol);
+    return !row || row.change24h === null || row.change30d === null;
+  });
+  const targets = expired ? [] : divergences.map(row => row.symbol);
+  let decision = 'no_opposing_trends';
+  if (expired) decision = 'snapshot_expired';
+  else if (targets.length) decision = 'review_opposing_trends';
+  else if (missingComparisons.length) decision = 'check_coverage';
+  return { decision, symbols: targets, missingComparisons };
+}
+
 /** Input has passed briefSchema. Both clocks are epoch milliseconds owned by the session. */
 export function riskWindow(brief, fetchedAt, asOf) {
   const data = brief.data;
@@ -75,7 +89,8 @@ export function riskWindow(brief, fetchedAt, asOf) {
     if (symbols.includes(symbol) && !bySymbol.has(symbol)) bySymbol.set(symbol, { ...row, symbol });
   }
   const rows = [...bySymbol.values()];
-  const divergences = rows.filter(row => Math.sign(row.change24h) * Math.sign(row.change30d) < 0)
+  const divergences = rows.filter(row => row.change24h !== null && row.change30d !== null &&
+      Math.sign(row.change24h) * Math.sign(row.change30d) < 0)
     .map(({ symbol, change24h, change30d }) => ({ symbol, change24h, change30d }))
     .sort((a, b) => Math.abs(b.change24h - b.change30d) - Math.abs(a.change24h - a.change30d) || byText(a.symbol, b.symbol));
   const missingFigures = rows.map(row => ({ symbol: row.symbol, fields: fields.filter(field => row[field] === null) }))
@@ -86,6 +101,7 @@ export function riskWindow(brief, fetchedAt, asOf) {
     ageBasis: useSource ? 'sourceAsOf' : 'fetchedAt',
     refresh: { decision: asOf < cutoff ? 'reuse' : 'refresh_due', at: iso(cutoff),
       reason: cutoffEvent ? 'high_importance_event' : 'one_hour_age', event: cutoffEvent?.title ?? null },
+    review: trendReview(bySymbol, divergences, asOf >= cutoff),
     movers: { '24h': topMovers(rows, 'change24h'), '7d': topMovers(rows, 'change7d') },
     divergences, missingFigures, missingSymbols: symbols.filter(symbol => !rows.some(row => row.symbol === symbol)),
     next48h: events.filter(e => (e.end === undefined ? e.start >= asOf : e.end > asOf) && e.start <= asOf + 2 * DAY)

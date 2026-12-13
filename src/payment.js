@@ -4,11 +4,11 @@ import { createSolanaRpc, isAddress, isSignature } from '@solana/kit';
 import { x402Client } from '@x402/core/client';
 import { decodePaymentRequiredHeader, decodePaymentResponseHeader, encodePaymentSignatureHeader, readLimitedText } from '@x402/core/http';
 import { ExactSvmScheme } from '@x402/svm/exact/client';
-import { BiqError, BRIEF_URL, NETWORK, PAY_TO, RPC_URL, budgetAtomic, selectOffer } from './policy.js';
+import { BiqError, BRIEF_URL, MAINNET_GENESIS, NETWORK, PAY_TO, RPC_URL, budgetAtomic, selectOffer } from './policy.js';
+import { checkDestination } from './preflight.js';
 import { waitFor } from './wait.js';
 
 const RECONCILE = 'Check the original Solana USDC transfer before another purchase.';
-const MAINNET_GENESIS = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
 
 // One Node HTTPS request. There is no redirect, retry, or payment-recovery handler.
 function getOnce(url, { headers, signal }) {
@@ -177,18 +177,23 @@ export function createBriefClient({ signer, budgetUsdc, rpcUrl, request = getOnc
     return result;
   }
 
+  async function quote() {
+    const response = await read(AbortSignal.timeout(30_000));
+    if (response.status !== 402) {
+      discard(response);
+      throw new BiqError('NO_QUOTE', 'Expected a 402 offer for the brief.', { status: response.status });
+    }
+    const { required } = terms(response);
+    return { mode: 'unsigned_quote', resource: BRIEF_URL, ...required.accepts[0] };
+  }
+
   return {
     spending() {
       return { budgetAtomic: String(budget), remainingAtomic: String(budget - committed), needsReview };
     },
-    async quote() {
-      const response = await read(AbortSignal.timeout(30_000));
-      if (response.status !== 402) {
-        discard(response);
-        throw new BiqError('NO_QUOTE', 'Expected a 402 offer for the brief.', { status: response.status });
-      }
-      const { required } = terms(response);
-      return { mode: 'unsigned_quote', resource: BRIEF_URL, ...required.accepts[0] };
+    quote,
+    async preflight() {
+      return checkDestination(await quote(), rpc);
     },
     async fetchBrief({ signal } = {}) {
       if (purchasing) throw new BiqError('IN_PROGRESS', 'A brief purchase is already in progress in this session.');

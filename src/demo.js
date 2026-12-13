@@ -9,6 +9,8 @@ export async function offlineDemo() {
   let fixtureReads = 0;
   const run = actionRunner({
     now: () => now,
+    // Feed the public example into a host that cannot authorize any purchase.
+    budgetUsdc: '0',
     request: async () => { fixtureReads++; return Response.json(example); },
   });
   const first = await run(BRIEF_ACTION);
@@ -20,10 +22,12 @@ export async function offlineDemo() {
   return {
     mode: 'offline_fixture', source: 'Example from Blockchain IQ’s unsigned brief 402, captured 2026-12-11',
     sourceAsOf: example.data.asOf, actualSpendUsdc: '0.00', fixtureReads,
+    review: reuse.digest.review, cutoffReason: reuse.digest.refresh.reason,
     movers24h: first.digest.movers['24h'], opposingTrends: first.digest.divergences,
     nextHighImportanceEvent: first.digest.next48h[0] ?? null,
     decisions: [reuse, due].map(({ digest, nextAction, spend }) => ({
-      at: digest.asOf, decision: digest.refresh.decision, nextAction, newAuthorizationAtomic: spend.newAuthorizationAtomic,
+      at: digest.asOf, decision: digest.refresh.decision, reviewDecision: digest.review.decision,
+      nextAction, remainingAtomic: spend.remainingAtomic, newAuthorizationAtomic: spend.newAuthorizationAtomic,
     })),
   };
 }

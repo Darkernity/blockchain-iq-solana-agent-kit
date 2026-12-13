@@ -6,6 +6,7 @@ export const MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const PAY_TO = 'HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu';
 export const BRIEF_CAP = 10_000n;
 export const RPC_URL = 'https://api.mainnet-beta.solana.com';
+export const MAINNET_GENESIS = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
 
 export class BiqError extends Error {
   constructor(code, message, { status, payment } = {}) {
