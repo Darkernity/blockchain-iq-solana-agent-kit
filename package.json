@@ -1,26 +1,18 @@
 {
-  "name": "biq-solana-risk-window",
+  "name": "biq-right-call-solana",
   "version": "1.0.0",
-  "private": true,
-  "description": "Blockchain IQ market brief and spend-aware risk window for Solana Agent Kit.",
-  "type": "module",
-  "engines": { "node": ">=22.12.0" },
   "license": "MIT",
-  "exports": "./src/index.js",
-  "scripts": {
-    "test": "node --test test/*.test.js",
-    "demo": "node cli.js demo",
-    "quote": "node cli.js quote",
-    "preflight": "node cli.js preflight",
-    "brief": "node cli.js brief",
-    "scan:secrets": "node scripts/scan-secrets.js"
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
   },
-  "dependencies": {
-    "@solana/kit": "8.6.0",
-    "@solana/web3.js": "1.99.0",
-    "@x402/core": "2.34.0",
-    "@x402/svm": "2.34.0",
-    "solana-agent-kit": "2.0.10",
-    "zod": "3.25.76"
+  "scripts": {
+    "test": "node --test-reporter=spec test/run.mjs",
+    "demo": "node cli.mjs --capture",
+    "setup": "npm ci --prefix native --ignore-scripts --no-audit --no-fund --engine-strict && node native/check.mjs",
+    "live": "node cli.mjs --json",
+    "accuracy": "node test/accuracy.mjs",
+    "scan": "node test/scan.mjs"
   }
 }

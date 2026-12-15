@@ -1,0 +1,19 @@
+{
+  "name": "biq-right-call-solana-native",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@x402/core": "2.34.0",
+    "@x402/svm": "2.34.0",
+    "@solana/kit": "^8.0.0",
+    "@scure/base": "^2.0.0",
+    "solana-agent-kit": "^2.0.0",
+    "@solana/web3.js": "^1.98.4",
+    "zod": "^3.25.76"
+  }
+}

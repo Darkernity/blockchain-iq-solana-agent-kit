@@ -1,0 +1,265 @@
+{
+  "mode": "Offline walkthrough. Clock frozen at catalog review. No payment, key or HTTP request.",
+  "spentAtomic": "0",
+  "quote": {
+    "slot": "Solana Agent Kit",
+    "transport": "Unsigned catalog input via stdin",
+    "catalogSHA256": "0996518919292226d4156ac8a1419b6c13d0e13e2f126bee65f3a8af871972a9",
+    "evidence": {
+      "source": "https://www.blockchainiq.co/api/x402/v1",
+      "retrievedUTC": "2026-12-15",
+      "transport": "Web reader via BIQ contest catalog link, marked crawled today. Projected fields, no HTTP headers."
+    },
+    "executableQuote": false,
+    "status": "QUOTE",
+    "task": {
+      "id": "open"
+    },
+    "useWhen": "Check majors, flags and the next 48h before the open.",
+    "skipWhen": "A sourced multi-day schedule or token thesis.",
+    "selected": {
+      "id": "brief",
+      "atomic": "10000",
+      "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+      "usdc": "0.01"
+    },
+    "capAtomic": "10000",
+    "why": "One brief already includes price moves, flags and nearby events.",
+    "comparison": "Reviewed candidates only. Premium is a quoted difference, never realized savings.",
+    "declined": [
+      {
+        "id": "brief-pro",
+        "atomic": "500000",
+        "why": "Adds scores and macro context the task does not require.",
+        "premiumAtomic": "490000"
+      },
+      {
+        "id": "calendar",
+        "atomic": "30000",
+        "why": "Schedule only. No prices or risk flags.",
+        "premiumAtomic": "20000"
+      },
+      {
+        "id": "event-risk",
+        "atomic": "50000",
+        "why": "Dedicated event feed, without prices or risk flags.",
+        "premiumAtomic": "40000"
+      }
+    ],
+    "freeOption": {
+      "url": "https://www.blockchainiq.co/api/x402/v1/sample",
+      "note": "The free BTC sample tests parsing, without market prices."
+    },
+    "source": "https://www.blockchainiq.co/api/x402/v1",
+    "resources": 63,
+    "freeCount": 9,
+    "payment": {
+      "name": "Solana",
+      "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu",
+      "explorer": "https://explorer.solana.com/tx/"
+    },
+    "observedAt": "2026-12-15T09:35:36.705Z",
+    "quoteExpiresAt": "2026-12-15T09:36:36.705Z",
+    "dataTtlSeconds": 300,
+    "spentAtomic": "0",
+    "preTrade": {
+      "gate": "HOLD",
+      "horizonSeconds": 120,
+      "reason": "No current market evidence. A quote alone cannot clear a check.",
+      "tradeSubmitted": false
+    }
+  },
+  "freeSample": {
+    "evidence": {
+      "source": "https://www.blockchainiq.co/api/x402/v1/sample",
+      "retrievedUTC": "2026-12-15",
+      "transport": "Web reader marked crawled yesterday. Numeric fields and units only.",
+      "credit": "AWS Public Blockchain Data (Bitcoin) aggregated by Blockchain IQ"
+    },
+    "card": {
+      "task": {
+        "id": "sample"
+      },
+      "source": "https://www.blockchainiq.co/api/x402/v1/sample",
+      "attribution": "Blockchain IQ · Data for research, not investment advice.",
+      "receivedAt": "2026-12-15T09:35:36.705Z",
+      "checkedAt": "2026-12-15T09:35:36.705Z",
+      "spentAtomic": "0",
+      "receipt": null,
+      "data": {
+        "transactions": {
+          "value": 744590,
+          "unit": "count"
+        },
+        "activeAddresses": {
+          "value": 625628,
+          "unit": "count"
+        },
+        "fees": {
+          "value": 2.91304391,
+          "unit": "BTC"
+        }
+      },
+      "basis": "End of sampled BTC day UTC",
+      "asOf": "2026-12-12T23:59:59.999Z",
+      "expiresAt": "2026-12-15T23:59:59.999Z",
+      "next": "Validate units in your parser. No need for a paid test.",
+      "status": "READY",
+      "usable": true
+    }
+  },
+  "simulationOnly": {
+    "before": {
+      "task": {
+        "id": "open"
+      },
+      "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+      "attribution": "Blockchain IQ · Data for research, not investment advice.",
+      "receivedAt": "2026-12-15T09:35:36.705Z",
+      "checkedAt": "2026-12-15T09:35:36.705Z",
+      "spentAtomic": "10000",
+      "receipt": {
+        "status": "SIMULATION_ONLY",
+        "spentAtomic": "10000"
+      },
+      "data": {
+        "coins": [
+          {
+            "symbol": "sol",
+            "price": 100,
+            "change24h": 1.4
+          }
+        ],
+        "breadth": {
+          "change24h": {
+            "up": 1,
+            "down": 0,
+            "observed": 1
+          },
+          "change7d": {
+            "up": 0,
+            "down": 0,
+            "observed": 0
+          },
+          "change30d": {
+            "up": 0,
+            "down": 0,
+            "observed": 0
+          }
+        },
+        "largestMove24h": "sol",
+        "best24h": "sol",
+        "worst24h": "sol",
+        "nextHighSeconds": 120,
+        "flags": [],
+        "nextHigh": {
+          "title": "Illustrative release",
+          "importance": 3,
+          "at": "2026-12-15T09:37:36.705Z",
+          "firm": true,
+          "source": "Demo",
+          "url": "https://example.org/release"
+        },
+        "events": [
+          {
+            "title": "Illustrative release",
+            "importance": 3,
+            "at": "2026-12-15T09:37:36.705Z",
+            "firm": true,
+            "source": "Demo",
+            "url": "https://example.org/release"
+          }
+        ]
+      },
+      "basis": "BIQ as-of time",
+      "asOf": "2026-12-15T09:35:36.705Z",
+      "expiresAt": "2026-12-15T09:37:36.705Z",
+      "next": "Use the majors snapshot until its cutoff.",
+      "status": "READY",
+      "usable": true,
+      "preTrade": {
+        "gate": "REVIEW_READY",
+        "horizonSeconds": 60,
+        "reason": "Evidence covers the interval. Verify venue, mint and simulation separately.",
+        "tradeSubmitted": false
+      }
+    },
+    "atCutoff": {
+      "task": {
+        "id": "open"
+      },
+      "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+      "attribution": "Blockchain IQ · Data for research, not investment advice.",
+      "receivedAt": "2026-12-15T09:35:36.705Z",
+      "checkedAt": "2026-12-15T09:37:36.705Z",
+      "spentAtomic": "10000",
+      "receipt": {
+        "status": "SIMULATION_ONLY",
+        "spentAtomic": "10000"
+      },
+      "data": {
+        "coins": [
+          {
+            "symbol": "sol",
+            "price": 100,
+            "change24h": 1.4
+          }
+        ],
+        "breadth": {
+          "change24h": {
+            "up": 1,
+            "down": 0,
+            "observed": 1
+          },
+          "change7d": {
+            "up": 0,
+            "down": 0,
+            "observed": 0
+          },
+          "change30d": {
+            "up": 0,
+            "down": 0,
+            "observed": 0
+          }
+        },
+        "largestMove24h": "sol",
+        "best24h": "sol",
+        "worst24h": "sol",
+        "nextHighSeconds": 120,
+        "flags": [],
+        "nextHigh": {
+          "title": "Illustrative release",
+          "importance": 3,
+          "at": "2026-12-15T09:37:36.705Z",
+          "firm": true,
+          "source": "Demo",
+          "url": "https://example.org/release"
+        },
+        "events": [
+          {
+            "title": "Illustrative release",
+            "importance": 3,
+            "at": "2026-12-15T09:37:36.705Z",
+            "firm": true,
+            "source": "Demo",
+            "url": "https://example.org/release"
+          }
+        ]
+      },
+      "basis": "BIQ as-of time",
+      "asOf": "2026-12-15T09:35:36.705Z",
+      "expiresAt": "2026-12-15T09:37:36.705Z",
+      "next": "Discard for decisions. No automatic repurchase.",
+      "status": "EXPIRED",
+      "usable": false,
+      "preTrade": {
+        "gate": "HOLD",
+        "horizonSeconds": 60,
+        "reason": "No current market evidence. A quote alone cannot clear a check.",
+        "tradeSubmitted": false
+      }
+    }
+  }
+}

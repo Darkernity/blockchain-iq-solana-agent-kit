@@ -1,0 +1,83 @@
+{
+  "startedUTC": "2026-12-15T11:09:18+00:00",
+  "node": "v20.19.2",
+  "npm": "9.2.0",
+  "environment": "Linux, fresh standalone copy, empty HOME and npm cache. No wallet variables.",
+  "coreInstallMs": 527.0,
+  "coreDependencies": 0,
+  "nativeDirectDependencies": 7,
+  "npmTestWallMs": 977.6,
+  "tests": 67,
+  "pass": 67,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "duration_ms": 199.17852,
+  "benchmark": {
+    "correct": 38,
+    "incorrect": 0,
+    "total": 38,
+    "wrong": []
+  },
+  "replayCommand": "node cli.mjs --capture --recipe open --json",
+  "processMs": [
+    200.3,
+    215.8,
+    169.2,
+    169.4,
+    168.5
+  ],
+  "medianReplayMs": 169.4,
+  "secretScan": {
+    "files": 38,
+    "findings": 0,
+    "locations": []
+  },
+  "desk": "Static DOM harness ran the inline script and tested all 10 task buttons, caps and expiry.",
+  "nativeLock": {
+    "file": "native/package-lock.json",
+    "node": ">=22.12.0",
+    "packages": 286,
+    "manifestSync": true,
+    "npmLsPackageLockOnly": "passed",
+    "offlineCiDryRun": "plan validated with engine warnings. Strict setup correctly rejects Node 20.",
+    "nativeCiInstalledThisRun": false
+  },
+  "liveProbe": {
+    "file": "live-probe.json",
+    "source": "Independent research machine, Node v20.19.2, 2026-12-15",
+    "observedAt": "2026-12-15T09:51:09.528Z",
+    "status": "MATCHED_402",
+    "resources": 63,
+    "freeCount": 9,
+    "selected": {
+      "id": "brief",
+      "atomic": "10000",
+      "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+      "usdc": "0.01"
+    },
+    "capAtomic": "10000",
+    "spentAtomic": "0",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
+  },
+  "nativeInstall": {
+    "source": "Independent research machine report, Node v20.19.2, 2026-12-15, original install before switching setup to npm ci.",
+    "packages": 286,
+    "installSeconds": 9,
+    "check": "Agent Kit registered and ran BIQ_PRE_TRADE. Derived an associated token address locally without RPC.",
+    "engineNote": "The check ran below the supported minimum. Node >=22.12.0 is required for native setup. No native Node 22 run verified."
+  },
+  "payment": {
+    "executed": false,
+    "spentAtomic": "0",
+    "transaction": null
+  },
+  "history": {
+    "beforeRepair": true,
+    "sandboxNode": "v22.24.0",
+    "passed": 65,
+    "quoteFailure": "history/direct-live-output.json",
+    "nativeInstallError": "EAI_AGAIN"
+  }
+}

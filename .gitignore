@@ -1,8 +1,8 @@
 node_modules/
 .env*
-*.key
+.npm/
+*.log
+.right-call/
 *.pem
-*keypair*.json
-wallet.json
-id.json
-npm-debug.log*
+*.key
+.DS_Store

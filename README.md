@@ -1,152 +1,172 @@
-# Blockchain IQ Risk Window for Solana Agent Kit
+# Right Call · Solana Agent Kit · Check the next 120 seconds
 
-**Which moves deserve review, and when does the evidence expire?** One Blockchain IQ brief costs up to **0.01 USDC on Solana mainnet**. Two Agent Kit actions let you buy it once and ask follow-ups for free. Only `BIQ_MARKET_BRIEF` can spend.
+Will market data last through a SOL swap review? The **0.01 USDC** brief includes moves, flags and nearby events. Right Call skips the **0.50 USDC** Brief Pro bundle because this check needs no scores or macro analysis. A quote alone leaves the gate at **HOLD**.
 
-## Try it offline · Node.js 22.12.0+ and npm
+Only **420 of 34,062** x402 endpoints reached ten paying wallets in the [supplied 30-day study](#evidence-and-scope). Right Call shows when a smaller purchase answers the question.
 
-```sh
-npm ci --ignore-scripts --no-audit && npm run demo
-```
+**Node 20.0.0+** for core, quotes and probes. **Node 22.12.0+** for setup, `--native` and payment. Check `node --version` in the same shell. Run each command from the folder containing this README and `cli.mjs`. Quote paths containing spaces. **The default never pays.** Only `--pay` authorizes spending.
 
-| October 10, 2026 · UTC | What the agent decides |
-| --- | --- |
-| 07:15:24 | `review_opposing_trends` for BTC, up 0.21% over 24h and down 8.7% over 30d. ETH, SOL and XRP lack comparable data. |
-| 08:10:24 | `snapshot_expired`. The one-hour limit arrives before PPI at 12:30. With a zero budget the agent returns `review_budget_at_catalog_price`. |
+**1 · Quote a two-minute review offline** — no install or wallet
 
-The demo runs both actions with one fixture read and **0.00 USDC spent**. The optional `bigint` pure JS fallback warning is expected.
+~~~sh
+node cli.mjs --capture --recipe open --horizon 120
+~~~
 
-## Check a live offer · no signer
+**2 · Check the live BIQ brief on Solana** — unsigned, HTTPS only
 
-```sh
-npm run quote && npm run preflight
-```
+~~~sh
+node cli.mjs --recipe open --probe --cap 10000 --json
+~~~
 
-At 0.01 USDC expect `unsigned_quote` with `"amount": "10000"`, then `unsigned_preflight` with `"status": "ready"`. Stop on any error. [Check the seller](#check-the-seller-before-paying) for recovery steps.
+[Earlier direct probe, 15 Dec 2026 09:51 UTC](evidence/live-probe.json) · `MATCHED_402` · 63 resources · `brief` 10000 atomic · cap 10000 · unsigned price check
 
-**[Make one paid call](#make-one-paid-call)** with `npm run brief` and a dedicated funded signer only after reviewing the quote and preflight. The [December 11, 2026 receipt](https://explorer.solana.com/tx/57U5t3dZcVzN7ZA9Bnai6HwS34iT5P7aZprD8TU6re1GeFXAVEuAoU2zXHbUvB3Q96Q4yytDGZtjoMcXnF6kWryN) records a 0.01 USDC purchase. It predates preflight and the review list. This revision has no new paid run. Preflight tests use simulated RPC replies.
+**3 · Optional real payment** — one `open` request, capped at **0.01 USDC**. Use **Node 22.12.0+**. Both mainnet USDC associated token accounts (ATAs) must already exist. The payer ATA needs at least 10000 atomic USDC. The client creates neither account. Check [wallet requirements](#payment-and-reconciliation) first.
 
-## Check the seller before paying
+Run setup with **no wallet variables** in npm’s environment. Wait for the native check to pass.
 
-`npm run preflight` calls `createBriefClient().preflight()` before you load a signer. It derives the seller’s USDC associated token account (ATA) from the selected recipient, SPL Token program and mint, then reads it with [getAccountInfo](https://solana.com/docs/rpc/http/getaccountinfo) at `confirmed` commitment. The account must belong to the SPL Token program. Its [token data](https://docs.rs/spl-token-interface/latest/src/spl_token_interface/state.rs.html) must show the pinned mint, the seller as owner and an initialized, unfrozen account.
+~~~sh
+npm run setup
+~~~
 
-Both unsigned commands fetch a fresh offer and honor `BIQ_BUDGET_USDC` (default `0.01`). The quote stops at HTTP 402. Preflight and the paid command use Solana’s public mainnet RPC by default. Set `BIQ_SOLANA_RPC_URL` in your environment to use a trusted HTTPS provider instead. A custom RPC must first report the mainnet genesis hash. Preflight never signs, reserves funds, creates an account or sends a paid GET.
+A deprecated `uuid` warning or `bigint` falling back to pure JS is informational if setup exits successfully and the Agent Kit check passes. A nonzero exit means stop.
 
-| Status | What to do |
-| --- | --- |
-| `ready` | The destination matched at the time of the read. Review the quoted `amountAtomic` before deciding whether to pay. |
-| `destination_missing` | The RPC returned an explicit null account. Stop and check with the seller, even if the offer requests ATA creation. |
-| `destination_mismatch` | Stop. Check `reason` for a program owner, executable flag, mint, token owner, account state or [native SOL flag](https://solana.com/docs/tokens/basics/create-token-account) mismatch. |
-| `rpc_unavailable` | Stop and read `reason` and the CLI’s `nextStep`. Wait on `rate_limited`. Correct the RPC URL on `wrong_network`. For transport, timeout, HTTP, RPC or malformed replies, check the provider before rerunning preflight. |
+For a new purchase, replace `judge-solana-7f3a` with your own unique intent. Save it for lookup. Inject `SOLANA_PRIVATE_KEY` **only** into this Node process.
 
-Only `ready` exits 0. Other statuses and rejected quotes exit 1. Configuration errors exit 2. **Do not proceed on failure or an unknown result.** The check is independent. `brief` obtains a fresh offer and does not run or enforce preflight. The account can change between calls, and `ready` does not guarantee settlement.
+~~~sh
+node cli.mjs --recipe open --cap 10000 --intent judge-solana-7f3a --pay --json
+~~~
 
-<details>
-<summary>Example with the captured 402 and a mock RPC reporting a missing account</summary>
+**Paid brief · Solana · 10000 atomic USDC · SETTLED** — [TX 4BRudjpyAo…ScMkdvsn](evidence/settled-payment.json). The local receipt contains the full transaction ID and explorer URL. Muse checked the settlement on chain.
 
-```json
-{
-  "mode": "unsigned_preflight",
-  "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
-  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-  "payTo": "HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu",
-  "amountAtomic": "10000",
-  "destinationAta": "125cp4PdbGujPCwuvHE8FQPfgnvgZAjmYhnZWS8YWvZd",
-  "status": "destination_missing",
-  "nextStep": "Stop. Confirm the missing USDC account with the seller."
+BIQ’s snapshot at **2026-12-15 13:13:32 UTC** has expired. BTC, ETH, SOL and XRP all fell over each measured interval. Breadth was **0 up, 4 down** over 24h, 7d and 30d. The response flagged the Dec 17 ECB rate decision without a time, so the data required `REVIEW`. The 120-second pre-trade check stayed on **HOLD**. No trade was submitted.
+
+[Interactive desk](desk.html) · [Offline quote](demo-live-output.json) · [Decision walkthrough](evidence/walkthrough.json) · [Test results](evidence/opt-acceptance.json) · [MIT](LICENSE)
+
+## Reading the offline quote
+
+~~~text
+PICK     https://www.blockchainiq.co/api/x402/v1/brief   0.01 USDC
+WHY      One brief already includes price moves, flags and nearby events.
+SKIP     brief-pro  0.50   Adds scores and macro context the task does not require.
+SKIP     event-risk  0.05   Dedicated event feed, without prices or risk flags.
+TRADE    HOLD   No current market evidence. A quote alone cannot clear a check.
+SPENT    0.00 USDC
+~~~
+
+A [published Solana digest](https://github.com/sadiomonro-boop/blockchain-iq-solana-agent-kit) quotes 0.06 USDC for two feeds. This narrower check uses one and evaluates whether the result will expire during the review interval. It cannot submit a swap. The comparison uses catalog prices. The separate paid run above used `brief`.
+
+## HTTPS proxy
+
+BIQ GETs are pinned to `www.blockchainiq.co:443`. Each [preflight RPC](native/rpc.mjs) call sends one JSON POST to `api.mainnet-beta.solana.com:443`. Set either `HTTPS_PROXY` or `https_proxy` to a trusted `http://` proxy before starting Node, then run step 2. Unset both for direct HTTPS. The [client](src/transport.mjs) rejects invalid proxy URLs before sending a request. It never follows redirects or retries a request.
+
+- **Node 24 recommended.** Set [`NODE_USE_ENV_PROXY=1`](https://nodejs.org/learn/http/enterprise-network-configuration) before startup. Global `fetch` uses Node’s undici environment proxy and TLS verification. Restart after changing the proxy. Different values for the two proxy variables, disabled TLS verification or a missing environment proxy agent stop the request.
+- **Built-in tunnel for Node 20 and 22.** Leave `NODE_USE_ENV_PROXY` unset. On any supported version, a configured proxy without this opt-in uses a fresh CONNECT tunnel and verifies the destination certificate. This path prefers `HTTPS_PROXY` if both variables are set.
+
+In fetch mode, a match in either [`NO_PROXY` or `no_proxy`](https://github.com/nodejs/undici/blob/main/docs/docs/api/EnvHttpProxyAgent.md) stops the request with `NO_PROXY_CONFLICT`. Check for `*`, the target host, parent domains such as `blockchainiq.co`, suffixes such as `.blockchainiq.co` and wildcards such as `*.blockchainiq.co:443`.
+
+Percent-encode the username and password separately. Use a trusted link to the proxy because [Basic credentials](https://www.rfc-editor.org/rfc/rfc7617.html#section-4) travel over HTTP on CONNECT before destination TLS. The client keeps them out of destination headers, logs and errors. The x402 SDK manages its own `fetch` calls. On Node 24 the same startup flag enables Node’s environment proxy for those calls.
+
+## Payment and reconciliation
+
+Use a dedicated mainnet wallet with a base58-encoded 64-byte keypair and mainnet RPC access. A balance in a different token account will not satisfy the ATA check. `UNVERIFIED_PAYER_ATA` or `UNVERIFIED_PAYEE_ATA` stops the request before signing. Supply `SOLANA_PRIVATE_KEY` only through the payment process environment. Keep keys out of files, arguments, logs and chat.
+
+Choose 3–48 ASCII letters, digits, underscores or hyphens for the intent, starting with a letter or digit. Use the same machine and home directory for payment and lookup. On Windows, use a Linux shell under WSL for these steps. The journal syncs directories and the shell examples use POSIX redirection. Native Windows payment is unverified.
+
+Setup uses `npm ci --prefix native` with lifecycle scripts disabled, then runs the [keyless check](native/check.mjs). The paid command fetches a new catalog and challenge, checks the price, network, asset and recipient, and authorizes at most one signed request. Saved probes and captures cannot authorize a purchase.
+
+- For `receipt.status` of `SETTLED`, keep `receipt.transaction` and confirm it in the wallet. A response can carry a valid receipt even if the data is unusable or expired.
+- On `PENDING`, timeout or a lost response, treat spend as unknown. Use only `node cli.mjs --receipt judge-solana-7f3a --json`, substituting the **original** intent. Match the original time, network, payer, recipient, amount and any transaction ID against wallet history. Never retry with a fresh intent. The lookup reads local state and cannot verify chain finality.
+
+## Explore the decisions
+
+~~~sh
+node demo.mjs
+node cli.mjs --list --capture
+node cli.mjs --recipe events --days 7 --min 2 --capture
+~~~
+
+The following commands use the network.
+
+~~~sh
+node cli.mjs --recipe sample --read --json
+node cli.mjs --native --recipe open --horizon 120 --json
+~~~
+
+The walkthrough freezes time at the catalog review. It includes one real [free BTC sample](evidence/sample.json) and explicitly simulated before/after decisions. The native command also needs setup. The live path never substitutes a saved quote. Open `desk.html` in a browser for a self-contained cap slider and a simulated expiry button. It makes no external requests.
+
+## Register the pre-trade action
+
+~~~js
+import { rightCallPlugin } from './native/plugin.mjs'
+
+export async function reviewBeforeSwap(agent) {
+  const kit = agent.use(rightCallPlugin())
+  const action = kit.actions.find(a => a.name === 'BIQ_PRE_TRADE')
+  return action.handler(kit, { recipe: 'open', horizon: '120' })
 }
-```
+~~~
 
-</details>
+Pass an existing [Solana Agent Kit v2 instance](https://github.com/sendaifun/solana-agent-kit/blob/v2/MIGRATING.md). The public action only quotes. The standalone native host registers and invokes the action with a read-only observer wallet. Its one-shot payment mode keeps the x402 signer separate. This package cannot submit a swap.
 
-## Make one paid call
+- `--horizon` takes 1–3,600 seconds. A quote, missing SOL price, flagged or stale data, wrong chain, or a cutoff at or before the end of the interval yields **HOLD**.
+- **REVIEW_READY** means the evidence lasts through the interval. Venue, mint, liquidity and transaction simulation still need independent checks. The EVM issuer feed cannot establish Solana mint safety.
+- [Payment preflight](native/wallet.mjs) checks the full mainnet genesis hash, derives both associated token addresses and reads them with [getMultipleAccounts](https://solana.com/docs/rpc/http/getmultipleaccounts). Both must be initialized under the SPL Token program with the expected owner, mint and precision. It checks the payer balance and requires a separate fee payer. It never creates accounts. RPC errors block payment.
+- The [Solana x402 guide](https://solana.com/developers/docs/payments/agentic-payments/x402) distinguishes the shortened protocol network from the full genesis hash. The [captured catalog](evidence/catalog.json) names a recipient starting with `HJF8`. A dated community README names a different one. Only the current reviewed pin can pass.
 
-Use a dedicated Solana **mainnet** signer with at least **0.01 USDC in its associated token account** for the mint below. At the [catalog](https://www.blockchainiq.co/api/x402/v1) price, 0.01 USDC is 10,000 atomic units. The CLI caps each purchase and the entire default session at that amount.
+[Plugin](native/plugin.mjs) · [Gate tests](test/slot.test.mjs) · [SDK smoke check](native/check.mjs)
 
-In a private Bash terminal with tracing off, use the following block once. At the hidden prompt, paste your dedicated signer’s Solana CLI-format keypair as **one JSON array of exactly 64 decimal integers in 0–255**. The first 32 bytes are the Ed25519 private seed and the last 32 bytes are its matching public key. This command accepts an environment value only. File paths, base58 strings and 32-byte seeds produce configuration errors. The subshell scopes the variable to this invocation.
+## What to buy
 
-```bash
-(
-  set +x
-  IFS= read -r -s -p 'Dedicated Solana keypair JSON: ' BIQ_SOLANA_KEYPAIR_JSON </dev/tty || exit 2
-  printf '\n'
-  [[ -n "$BIQ_SOLANA_KEYPAIR_JSON" ]] || exit 2
-  export BIQ_SOLANA_KEYPAIR_JSON
-  npm run brief
-)
-```
+Choose `--recipe` for a precise request. Try `--task "查未来 7 天议息日历"` for a deterministic English or Chinese quote. Task text can identify BTC, ETH, SOL or XRP by ticker, English name or Chinese name. Use an exact slug for other research entries. Mixed tasks, conflicting symbols and trade orders require clarification. Task text cannot authorize payment. Use `--read` for free routes and `--cap` to reduce a ceiling. Amounts are integer strings with six USDC decimals.
 
-The CLI invokes `BIQ_MARKET_BRIEF` through the installed host’s `executeAction`. Read the original JSON at `brief`, the analysis at `digest`, and the facilitator-reported Solana transaction at **`payment.receipt.transaction`** when `payment.settlement` is `reported_settled`. That transaction ID can be checked independently. **Do not retry an uncertain outcome.** Check the original wallet’s USDC history first. A new CLI process starts a new budget.
+| Recipe | Best fit on the captured catalog | Ceiling, atomic | Freshness limit |
+|---|---|---:|---|
+| open | Majors, moves and flags in one brief | 10000 | 5 min or first major release |
+| events | Local dates and source links from calendar | 50000 | 30 min or first major release |
+| window | BIQ-bounded count and window from event-risk | 50000 | 15 min or first major release |
+| controls | One page of issuer transactions | 20000 | 36 h from last complete UTC day |
+| state | Pause, coverage, blacklist and issuance | 20000 | 36 h from oldest token snapshot |
+| research --coin sol | Full article after matching the free slug index | 50000 | 90 days from update or publication |
+| pulse --chain sol | Weekly changes for sol, btc, eth or xrp | 30000 | 48 h from refresh |
+| library --coin sol | Research discovery, optional exact slug | 0 | 1 h from HTTP Date |
+| sample | One BTC activity day | 0 | 72 h from day end |
+| sellers | Public [conformance roster](https://www.blockchainiq.co/x402/index), optional --seller address | 0 | 48 h from probe |
 
-**SOL and rent.** The captured offer names a separate facilitator fee payer. Under those terms the facilitator pays the transaction fee in SOL. A buyer with a funded USDC ATA ordinarily needs no SOL for this call. Provisioning or funding the buyer’s account separately can require SOL for fees and the rent deposit. The captured offer did not request destination ATA creation. If the seller ATA is missing, that transfer can fail. When an offer explicitly requests ATA creation, the pinned SDK can add an idempotent destination-account instruction funded by the facilitator. The package never creates or funds the buyer’s account. [Solana token account costs](https://solana.com/docs/tokens/basics/create-token-account)
+Both event modes take `--days 1..90` and `--min 1..3`. Local windows start at retrieval and end at Eastern midnight after the requested calendar days. The HTTP Date header provides a reference time. It cannot establish when publishers edited their schedules. Untimed high-importance events require review. Gaps and more pages stay explicit. An issuer log covers reported deployments only. The issuer snapshot reports seven-day net issuance by deployment. It cannot establish total circulating supply.
 
-## Use the plugin in an agent
+Each route defines when to skip, candidate paths, free alternatives, caps and lifetimes in [recipes](src/recipes.mjs). The planner sorts eligible candidates by integer price. It promises the cheapest **reviewed sufficient** candidate. It never purchases arbitrary catalog entries or automatically bundles calls. A price change can change the winner. A full catalog listing is available with `node cli.mjs --list`.
 
-Supply an existing Solana Agent Kit host and an `@solana/kit` partial transaction signer. The host owns the budget. Both actions accept strictly `{}`. Tool input cannot change the route, signer, chain, price cap or recipient.
+## Payment and reuse boundaries
 
-```js
-import { executeAction } from 'solana-agent-kit';
-import { BRIEF_ACTION, WINDOW_ACTION, createBlockchainIqPlugin } from './src/index.js';
+- [Protocol guard](src/protocol.mjs) checks [BIQ x402 v2](https://www.blockchainiq.co/blog/pay-per-call-crypto-data-x402), exact resource and query, one offer on the pinned network, `exact`, [native USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses), payee, amount, timeout up to 300 s and scheme metadata. No redirects. Local quotes expire after 60 s. Missing or changed facts stop execution.
+- [Orchestrator](src/run.mjs) allows one unsigned challenge and at most one signed GET. [x402 SDK](https://github.com/x402-foundation/x402/blob/main/typescript/packages/core/README.md) creates the payload and signature header. Only a matching successful settlement header with a transaction ID on HTTP 200 records spend.
+- [Journal](src/journal.mjs) creates a private exclusive hold under `~/.right-call/v1` before signing. It stores public receipt facts only. The lock covers processes sharing the same local home and intent. Multiple machines, deleted records and newly chosen intents are outside that boundary.
+- [Decision](src/decision.mjs) includes a hard exclusive cutoff. Pipe a **trusted** saved decision to `node review.mjs < card.json` before reuse. The local clock check discards expired data. It cannot authenticate an edited file. Use the data for research only.
 
-export function registerResearchActions(agent, signer) {
-  agent.use(createBlockchainIqPlugin({ signer, budgetUsdc: '0.01' }));
-  const run = name => executeAction(agent.actions.find(a => a.name === name), agent, {});
-  return {
-    marketBrief: () => run(BRIEF_ACTION),
-    riskWindow: () => run(WINDOW_ACTION),
-  };
-}
-```
+## Evidence and scope
 
-| Action | First use | Later use |
-| --- | --- | --- |
-| `BIQ_MARKET_BRIEF` | Gets one brief. A guarded 402 can trigger one authorization. | An explicit invocation requests a fresh brief within the remaining budget. |
-| `BIQ_RISK_WINDOW` | Reports an empty snapshot and the available budget. | Recomputes the digest locally, even when the snapshot is stale or the budget is exhausted. |
+The [CONNECT tests](test/proxy.test.mjs) use OpenSSL to generate temporary TLS certificates. The [fetch tests](test/fetch.test.mjs) use local substitutes for the network and exercise Node’s built-in redirect handling and gzip decoding offline. No npm dependencies are required for the core.
 
-Use `digest.review` to decide which comparisons are current. A fresh brief with opposite 24h and 30d signs returns `review_opposing_trends` and every matching symbol. The list starts with the widest gap between the two moves. `missingComparisons` identifies missing assets or missing values for either period. If no opposition is visible, the result is `check_coverage` until all four symbols are comparable, then `no_opposing_trends`. At expiry the review list clears, while `digest.divergences` keeps the evidence for inspection. The free action’s `nextAction` separately accounts for budget and any unresolved payment. It never triggers a purchase.
-
-A timed importance-3 event after the source snapshot can shorten the one-hour reuse window. The exact cutoff is already due. BIQ event clocks use America/New_York. A missing clock, daylight-saving gap or repeated wall time retains the Eastern date without assigning a precise instant. An unavailable or future source time falls back to retrieval time. The digest identifies the age basis, missing symbols and null figures. A measured zero participates in ranking. [Risk-window calculation](src/risk-window.js)
-
-Use one plugin instance per agent. Its snapshot, budget and reconciliation state live in memory. A new CLI process starts a new session. `BIQ_BUDGET_USDC` can lower the CLI’s default total budget. A host can also increase the total for multiple deliberate calls, while the per-brief cap stays fixed at 0.01 USDC. Budgets use decimal strings with up to six fractional digits.
-
-## Payment contract
-
-| Pinned field | Value |
-| --- | --- |
-| Method and resource | `GET https://www.blockchainiq.co/api/x402/v1/brief` |
-| Protocol and scheme | x402 v2, `exact` |
-| Network | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` |
-| USDC mint | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
-| Recipient | `HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu` |
-
-1. An unsigned GET obtains `PAYMENT-REQUIRED`. The client validates the exact resource, selects a matching offer, checks whole positive atomic units against cap and remaining budget, and requires a separate fee payer. It accepts a 1–300 second quote timeout. It rejects split recipients, seller-supplied blockhashes and unsupported extras.
-2. The client reserves the amount before the signer runs. It registers only the mainnet scheme with `x402Client` and exposes only partial transaction signing to `ExactSvmScheme`. The SDK uses a recent blockhash and builds a v0 SPL `TransferChecked`. The 30-second client deadline and the quote deadline bound dispatch. A late signer result cannot submit. The Solana blockhash governs on-chain validity.
-3. One native HTTPS GET carries `PAYMENT-SIGNATURE` to the pinned resource. Both GETs stop on redirects. A second 402, dropped connection or HTTP error ends the attempt. Before dispatch, a failure releases the reservation. After dispatch, the amount stays charged to the local budget even when settlement is uncertain.
-4. A missing, malformed, unsuccessful or mismatched `PAYMENT-RESPONSE` preserves a delivered brief with a warning. A signed request with an uncertain outcome blocks a new purchase in that session. Valid JSON that has changed shape stays in `brief` with a warning and leaves the last usable risk snapshot intact. Error responses carry the available payment metadata. [Payment implementation](src/payment.js)
-
-## Verification and troubleshooting
-
-```sh
+~~~sh
+npm ci --ignore-scripts --no-audit --no-fund --offline
 npm test
-npm run scan:secrets
-```
+npm run accuracy
+npm run scan
+~~~
 
-The suite has **91 tests**. [Preflight tests](test/preflight.test.js) cover matching, missing and mismatched destinations, failed or malformed RPC replies and rejected offers. They assert zero signer calls, zero paid requests and an unchanged budget.
+| [Clean offline copy](evidence/opt-acceptance.json) · Linux | Result |
+|---|---:|
+| Root dependencies / native direct dependencies | 0 / 7 |
+| [Core and host tests](evidence/opt-tests.txt), including [desk controls](test/desk.test.mjs) | 110 passed, 0 failed, 0 skipped |
+| [Original hand-written tasks](test/tasks.json) | 38/38 correct, including 4 abstentions |
+| [Pattern scan](test/scan.mjs) | 50 files, 0 findings |
 
-Where the Node test runner reports only file totals, run `node --experimental-test-isolation=none --test test/*.test.js` on Node 22.24.0 for individual results.
+The [additional routing cases](test/common.test.mjs) are in-sample regressions. They do not change the 38-task benchmark. The scanner checks project files except dependencies, Git metadata and npm caches. It checks the payment evidence and recognizes the matching public transaction and explorer fields of a settled receipt.
 
-The tests exercise the installed Solana Agent Kit registration and action executor. Mock RPC and inert signer bytes let the suite decode the **real SDK-built transaction** and inspect the mint, sender and recipient ATAs, amount, decimals and fee-payer slot. Other tests cover the paid HTTP request count, lost replies, receipt damage, quote expiry, budget races, CLI input and event cutoffs. The offline demo’s brief comes from the seller’s example inside the captured 402. The fixture contains no settlement receipt. [Captured 402](fixtures/brief-402.json)
+**Separate live run · 15 Dec 2026** — Muse reported a clean copy with an empty home, a successful offline first step, `MATCHED_402` and a successful locked setup (286 packages in about a minute). The paid brief is recorded separately above. The [earlier probe](evidence/live-probe.json) and [earlier installation measurements](evidence/acceptance.json) predate that rehearsal. A public clone still needs verification after publication.
 
-The scanner checks filenames, JSON keypair arrays, key-shaped assignments and base58 tokens that decode to exactly 64 bytes. It exempts the exact public Explorer receipt link above. Any other public transaction signature can also have that encoding and merits manual review. Ordinary 32-byte public addresses are allowed. Findings report paths and reasons only.
+**Market source** — Project brief supplied by the entrant, 2026-12-15. A 30-day sample covered 34,062 endpoints. 420 had at least 10 distinct paying wallets. 94.4% of descriptions lacked use-when guidance. The BIQ subset counted 39 endpoints and 414 payments. Brief had 71 wallets and 147 payments, calendar 3 and 6. Most long-tail entries had 1–6 wallets. Raw observations, full methodology and public source URL are unknown. These numbers were not independently reproduced and do not establish cause.
 
-| Observation | Meaning and action |
-| --- | --- |
-| `EBADENGINE` during installation | Run `node -v`. The locked `commander` package needs Node 22.12.0 or newer. After switching versions, rerun `npm ci --ignore-scripts --no-audit`. |
-| `CONFIG`, CLI exit 2 | Check the keypair format, decimal budget or HTTPS RPC URL. The CLI prints a diagnostic without the supplied value. |
-| Unsigned `TRANSPORT`, `NO_QUOTE` or `INVALID_CHALLENGE` | Check HTTPS access to www.blockchainiq.co and that the response includes HTTP 402 and a readable PAYMENT-REQUIRED header. Rerun only the unsigned check. |
-| `PRICE_CAP`, `BUDGET` or `PAYMENT_TERMS` | Compare the unsigned quote with the catalog and check `BIQ_BUDGET_USDC`. A higher total budget cannot override the per-call cap or recipient. |
-| `PREPARATION` or `RPC_NETWORK` | No paid GET was sent. Check both halves of the keypair and RPC availability. The default is Solana’s public mainnet RPC. A host can supply a trusted HTTPS `rpcUrl`, or the CLI can use `BIQ_SOLANA_RPC_URL`. Custom RPCs must report the mainnet genesis hash before signing. |
-| Signed `HTTP_ERROR`, `TRANSPORT`, `PAYMENT_REJECTED` or `BRIEF_BODY`, CLI exit 1 | Inspect the returned payment fields and the original wallet’s USDC transfer history. An HTTP error can follow settlement. Starting another CLI run would create another purchase opportunity. |
-| Data printed and CLI exit 3 | The server delivered JSON without a usable success receipt, or delivered it unsigned. Keep the data. Check the original transfer before seeking a receipt or funding another call. |
-| `bigint: Failed to load bindings, pure JS will be used` | A Solana Agent Kit dependency selected its JavaScript implementation under `--ignore-scripts`. The installed host and demo work with that implementation. |
+**Catalog source** — [BIQ’s official directory](https://www.blockchainiq.co/api/x402/v1) returned 63 entries, 54 priced and 9 free on the review date. The payment sample and catalog count have different scopes. [Projected fields](evidence/catalog.json) retain all IDs, methods, paths, classes, price strings and payment rails. The [sample](https://www.blockchainiq.co/api/x402/v1/sample) credits AWS Public Blockchain Data aggregated by BIQ. The seller roster is an extra free route identified by BIQ outside the nine catalog entries.
 
-The lockfile pins `solana-agent-kit@2.0.10` as a direct dependency with its AI SDK 4 and Zod 3 stack. Its distributed `dist/index.d.ts` defines `Plugin`, `Action`, `.use(plugin)` and `executeAction(action, agent, input)`. The client imports `@x402/svm/exact/client` from `@x402/svm@2.34.0` and uses its Solana Kit transaction-signer contract. `@solana/kit@8.6.0` exports the lazy 64-byte keypair signer used by the CLI. SDK packages retain their own licenses. The captured publisher example carries its source, terms and disclaimer. This integration’s original code uses the MIT license. [License](LICENSE)
+[Contest rules](https://promo.blockchainiq.co/happy-holidays/) · [Technical tests](test/common.test.mjs) · [Slot tests](test/slot.test.mjs) · [MIT license](LICENSE)
