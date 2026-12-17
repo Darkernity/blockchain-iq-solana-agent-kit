@@ -1,0 +1,116 @@
+{
+  "slot": "Solana Agent Kit",
+  "transport": "BIQ HTTPS",
+  "task": {
+    "id": "open"
+  },
+  "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+  "attribution": "Blockchain IQ · Data for research, not investment advice.",
+  "receivedAt": "2026-12-17T17:24:19.449Z",
+  "checkedAt": "2026-12-17T17:24:19.451Z",
+  "spentAtomic": "10000",
+  "receipt": {
+    "status": "SETTLED",
+    "requestedAt": "2026-12-17T17:24:15.648Z",
+    "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "payer": "E9m4B5qhjx4VrXxQbxr8P9tFgYwPpHWS6fBkGZ1uTaL8",
+    "payTo": "HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu",
+    "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "authorizedAtomic": "10000",
+    "spentAtomic": "10000",
+    "transaction": "21DWtij8ZWvTFKxynyxbkW6syaXnyEUL8yFAa2hPPcWiY3NYr9m2rVhc4BruZ6rgSLyUMy2ytGhhVhwW5EDbosTJ",
+    "explorer": "https://explorer.solana.com/tx/21DWtij8ZWvTFKxynyxbkW6syaXnyEUL8yFAa2hPPcWiY3NYr9m2rVhc4BruZ6rgSLyUMy2ytGhhVhwW5EDbosTJ",
+    "http": 200
+  },
+  "data": {
+    "coins": [
+      {
+        "symbol": "btc",
+        "price": 46233.75,
+        "change24h": 8.016306966650234,
+        "change7d": -2.8823535251406573,
+        "change30d": -28.922850860242157
+      },
+      {
+        "symbol": "eth",
+        "price": 1499.09163328433,
+        "change24h": 14.405656077807127,
+        "change7d": 1.879444325545876,
+        "change30d": -17.896300128470987
+      },
+      {
+        "symbol": "sol",
+        "price": 58.2050052172091,
+        "change24h": 8.358941109948969,
+        "change7d": -1.7994840044910365,
+        "change30d": -21.779443789613275
+      },
+      {
+        "symbol": "xrp",
+        "price": 0.775835,
+        "change24h": 7.53829094185321,
+        "change7d": -2.6821958115368916,
+        "change30d": -21.020137876470603
+      }
+    ],
+    "breadth": {
+      "change24h": {
+        "up": 4,
+        "down": 0,
+        "observed": 4
+      },
+      "change7d": {
+        "up": 1,
+        "down": 3,
+        "observed": 4
+      },
+      "change30d": {
+        "up": 0,
+        "down": 4,
+        "observed": 4
+      }
+    },
+    "largestMove24h": "eth",
+    "best24h": "eth",
+    "worst24h": "xrp",
+    "nextHighSeconds": null,
+    "flags": [
+      "BTC moved +8% in 24h",
+      "2 high-importance events in the next 48h: ECB rate decision (2026-12-17); Bank of Japan rate decision (2026-12-18)"
+    ],
+    "events": [
+      {
+        "title": "Cronos Proposal 38 vote closes (CRO reserve burn, end of minting)",
+        "importance": 2,
+        "at": "2026-12-17T18:25:00.000Z",
+        "dateET": "2026-12-17"
+      },
+      {
+        "title": "ECB rate decision",
+        "importance": 3,
+        "at": null,
+        "dateET": "2026-12-17"
+      },
+      {
+        "title": "Bank of Japan rate decision",
+        "importance": 3,
+        "at": null,
+        "dateET": "2026-12-18"
+      }
+    ]
+  },
+  "basis": "BIQ as-of time",
+  "asOf": "2026-12-17T17:24:18.343Z",
+  "expiresAt": "2026-12-17T17:29:18.343Z",
+  "next": "Inspect flags, missing values and event timing before reuse.",
+  "status": "REVIEW",
+  "usable": true,
+  "preTrade": {
+    "gate": "HOLD",
+    "horizonSeconds": 120,
+    "reason": "Inspect flags or event uncertainty before proceeding.",
+    "tradeSubmitted": false
+  },
+  "action": "BIQ_PRE_TRADE"
+}

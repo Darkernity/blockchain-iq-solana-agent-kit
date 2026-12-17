@@ -26,3 +26,9 @@ On 16 Dec 2026, setup and the unsigned probe also ran directly on Linux with Nod
 | Native Windows and independent reader trial | unverified | Neither tested |
 
 Reproduce the offline checks from [the repository root](../README.md#evidence-and-scope). The [archive](../inspect.mjs) and [local desk](../desk.html) require no setup.
+
+## Published revision verification · 18 Dec 2026
+
+Anonymous public copy of `83a9a4a1324ae51b696002f8f6fd1596e3664dbb` on isolated Linux (Node v22.14.0): locked setup exit 0, unsigned probe `MATCHED_402` (`brief`, 10000 atomic, `spentAtomic=0`), core tests 116/116, accuracy 38/38, pattern scan 0 findings.
+
+A new real paid call on this revision settled on Solana: [21DWtij8…5EDbosTJ](paid-2026-12-18.json) · HTTP 200 · SETTLED · 10000 atomic USDC. Independently read back on chain: slot 482688256, err null, payer USDC -10000 atomic, quoted payee +10000. The 15 Dec archive above is unchanged; its replay stays historical.
